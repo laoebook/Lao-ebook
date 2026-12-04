@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ອີບຸກລາວ">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#065f46">
+    <title>ຮ້ານປື້ມອອນລາຍອີບຸກ - Lao E-Book Store (Android / iOS / PC)</title>
+    
+    <!-- Dynamic PWA Manifest & Apple Touch Icon injected via Script -->
+    <link id="dynamicManifest" rel="manifest" href="">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PDF.js for secure Canvas PDF rendering across iOS, Android & Desktop -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- Google Fonts: Noto Sans Lao -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        lao: ['"Noto Sans Lao"', 'Phetsarath OT', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px);
+        }
+
+        body {
+            font-family: 'Noto Sans Lao', 'Phetsarath OT', sans-serif;
+            background-color: #f3faf6;
+            color: #1f2937;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: var(--sab);
+        }
+
+        /* Prevent iOS Safari auto-zoom on input focus (must be >= 16px) */
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+        @media (min-width: 768px) {
+            input, select, textarea {
+                font-size: 14px !important;
+            }
+        }
+
+        /* Safe Area Utilities for iPhone Notch & Home Bar */
+        .pt-safe {
+            padding-top: max(0.75rem, var(--sat));
+        }
+        .pb-safe {
+            padding-bottom: max(0.75rem, var(--sab));
+        }
+
+        /* Anti-copy, Anti-callout (iOS long press), & Anti-select for Reader */
+        .no-select {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+        }
+
+        /* Watermark pattern overlay */
+        .watermark-layer {
+            pointer-events: none;
+            background-image: repeating-linear-gradient(
+                -30deg,
+                rgba(16, 185, 129, 0.05) 0px,
+                rgba(16, 185, 129, 0.05) 1px,
+                transparent 1px,
+                transparent 110px
+            );
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ecfdf5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+
+        /* Print protection across all OS */
+        @media print {
+            body {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== SECURITY BLACKOUT SHIELD (ANTI-SCREENSHOT / BLUR) ==================== -->
+    <div id="securityShield" class="fixed inset-0 z-[9999] bg-gray-950 text-white hidden flex-col items-center justify-center p-6 text-center select-none">
+        <div class="w-24 h-24 rounded-full bg-orange-500/20 border-2 border-orange-500 flex items-center justify-center mb-6 animate-pulse">
+            <i class="fas fa-shield-halved text-5xl text-orange-500"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-orange-400 mb-3">ປ້ອງກັນການແຄັບໜ້າຈໍ ແລະ ບັນທຶກຂໍ້ມູນ!</h2>
+        <p class="text-gray-300 max-w-md mb-6 leading-relaxed text-sm sm:text-base">
+            ລະບົບກວດພົບການສະຫຼັບໜ້າຈໍ ຫຼື ພະຍາຍາມແຄັບຈໍ (iOS / Android / PC). ເນື້ອຫາປື້ມຖືກເຊື່ອງໄວ້ຊົ່ວຄາວເພື່ອປົກປ້ອງລິຂະສິດ.
+        </p>
+        <button onclick="resumeFromShield()" class="px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-orange-500 hover:from-emerald-600 hover:to-orange-600 text-white font-bold rounded-2xl shadow-lg transition transform active:scale-95">
+            <i class="fas fa-eye mr-2"></i> ກັບຄືນສູ່ໜ້າອ່ານປື້ມ
+        </button>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION BOX ==================== -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[9000] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 pt-safe"></div>
+
+    <!-- ==================== TOP HEADER & NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 text-white shadow-lg border-b-4 border-orange-500 pt-safe">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <!-- Brand Logo -->
+                <div onclick="switchView('store')" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow-md group-hover:scale-105 transition shrink-0">
+                        <i class="fas fa-book-open-reader text-lg sm:text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 id="headerStoreName" class="text-base sm:text-xl font-extrabold tracking-tight flex items-center gap-1.5">
+                            ຮ້ານປື້ມອອນລາຍອີບຸກ
+                            <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-semibold">APP</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-emerald-100">Android • iPhone • ຄອມພິວເຕີ</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Touch-Friendly Targets >= 40px) -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <!-- Install App Guide Button (Android / iOS / PC) -->
+                    <button onclick="openInstallModal()" class="flex items-center gap-1.5 bg-emerald-500/30 hover:bg-emerald-500/50 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl transition border border-emerald-300/40 active:scale-95" title="ຕິດຕັ້ງແອັບລົງມືຖື Android / iPhone">
+                        <i class="fas fa-mobile-screen-button text-orange-300"></i>
+                        <span class="hidden sm:inline">ຕິດຕັ້ງແອັບ</span>
+                    </button>
+
+                    <!-- Copy App Link Button -->
+                    <button onclick="copyShareLink()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-2.5 rounded-xl transition border border-white/20 active:scale-95" title="ຄັດລອກລິງຮ້ານ">
+                        <i class="fas fa-link text-orange-300"></i>
+                        <span class="hidden lg:inline">ຄັດລອກລິງ</span>
+                    </button>
+
+                    <!-- My Orders / Access Status Button -->
+                    <button onclick="openMyOrdersModal()" class="relative flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-2.5 rounded-xl shadow transition active:scale-95">
+                        <i class="fas fa-book-bookmark"></i>
+                        <span>ປື້ມຂອງຂ້ອຍ</span>
+                        <span id="myOrdersBadge" class="bg-emerald-950 text-orange-300 text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+                    </button>
+
+                    <!-- Admin Login / Panel Button -->
+                    <button onclick="handleAdminButtonClick()" id="adminNavBtn" class="flex items-center gap-1.5 bg-emerald-950/80 hover:bg-emerald-950 text-emerald-100 hover:text-white text-xs sm:text-sm font-semibold px-3 sm:px-3.5 py-2.5 rounded-xl border border-emerald-500/40 transition active:scale-95">
+                        <i class="fas fa-user-shield text-orange-400"></i>
+                        <span class="hidden sm:inline">ແອດມິນ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SOCIAL & WEBSITE INTEGRATION BAR ==================== -->
+    <div class="bg-white border-b border-emerald-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-emerald-800 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
+                <span>ເຊື່ອມຕໍ່ & ຕິດຕາມ:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <a id="linkFacebook" href="https://facebook.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white font-medium transition">
+                    <i class="fab fa-facebook"></i> Facebook
+                </a>
+                <a id="linkTikTok" href="https://tiktok.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-800 hover:bg-black hover:text-white font-medium transition">
+                    <i class="fab fa-tiktok"></i> TikTok
+                </a>
+                <a id="linkGoogle" href="https://google.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-600 hover:bg-red-600 hover:text-white font-medium transition">
+                    <i class="fab fa-google"></i> Google
+                </a>
+                <a id="linkWebsite" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-medium transition">
+                    <i class="fas fa-globe"></i> ເວັບໄຊ
+                </a>
+                <button onclick="nativeShareApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 text-orange-600 hover:bg-orange-500 hover:text-white font-bold transition">
+                    <i class="fas fa-share-nodes"></i> ແຊຣ໌ແອັບ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN STOREFRONT VIEW ==================== -->
+    <main id="storeView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
+        
+        <!-- Hero Banner -->
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-orange-500 p-5 sm:p-8 text-white shadow-xl mb-6 sm:mb-8 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="inline-block bg-orange-500/95 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                        <i class="fas fa-sparkles mr-1"></i> ຮອງຮັບທຸກອຸປະກອນ
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 bg-black/25 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full">
+                        <i class="fab fa-android text-emerald-300"></i> Android
+                        <span class="opacity-50">|</span>
+                        <i class="fab fa-apple text-white"></i> iPhone
+                        <span class="opacity-50">|</span>
+                        <i class="fas fa-desktop text-orange-300"></i> PC
+                    </span>
+                </div>
+                <h2 class="text-xl sm:text-4xl font-extrabold mb-2.5 leading-tight">
+                    ອ່ານປື້ມອອນລາຍໄດ້ທຸກທີ່ ທຸກເວລາ ຜ່ານມືຖື ແລະ ຄອມພິວເຕີ
+                </h2>
+                <p class="text-emerald-50 text-xs sm:text-base mb-5 leading-relaxed">
+                    ລວມປື້ມດີມີຄຸນນະພາບ ທັງແບບອ່ານຟຣີ ແລະ ປື້ມພິເສດ ຈ່າຍງ່າຍຜ່ານ QR Code ທະນາຄານ ພ້ອມລະບົບປ້ອງກັນການແຄັບຈໍ ແລະ ດາວໂຫຼດ.
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="flex flex-col sm:flex-row gap-2 bg-white p-1.5 rounded-2xl shadow-lg">
+                    <div class="flex-1 flex items-center px-3">
+                        <i class="fas fa-search text-emerald-600 mr-2.5"></i>
+                        <input type="text" id="searchInput" oninput="renderBooks()" placeholder="ຄົ້ນຫາຊື່ປື້ມ, ຜູ້ຂຽນ..." class="w-full py-2 text-gray-800 focus:outline-none">
+                    </div>
+                    <button onclick="renderBooks()" class="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition shadow active:scale-95">
+                        ຄົ້ນຫາປື້ມ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar" id="categoryTabs">
+            <button onclick="setCategory('all')" data-cat="all" class="cat-btn active px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-700 text-white shadow">
+                <i class="fas fa-layer-group mr-1.5"></i> ທັງໝົດ
+            </button>
+            <button onclick="setCategory('free')" data-cat="free" class="cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200">
+                <i class="fas fa-gift text-orange-500 mr-1.5"></i> ອ່ານຟຣີ
+            </button>
+            <button onclick="setCategory('paid')" data-cat="paid" class="cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200">
+                <i class="fas fa-fire text-orange-500 mr-1.5"></i> ປື້ມຂາຍ
+            </button>
+            <button onclick="setCategory('selfdev')" data-cat="selfdev" class="cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200">
+                <i class="fas fa-brain text-emerald-600 mr-1.5"></i> ພັດທະນາຕົນເອງ
+            </button>
+            <button onclick="setCategory('language')" data-cat="language" class="cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200">
+                <i class="fas fa-language text-emerald-600 mr-1.5"></i> ພາສາ
+            </button>
+            <button onclick="setCategory('story')" data-cat="story" class="cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200">
+                <i class="fas fa-feather-pointed text-orange-500 mr-1.5"></i> ນິທານ/ບົດຄວາມ
+            </button>
+        </div>
+
+        <!-- Books Grid -->
+        <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+            <!-- Book cards rendered dynamically here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyBooksState" class="hidden text-center py-16 bg-white rounded-3xl border border-emerald-100 shadow-sm">
+            <div class="w-20 h-20 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-1">ບໍ່ພົບປື້ມທີ່ທ່ານຄົ້ນຫາ</h3>
+            <p class="text-sm text-gray-500">ລອງປ່ຽນຄຳຄົ້ນຫາ ຫຼື ເລືອກໝວດໝູ່ອື່ນ</p>
+        </div>
+    </main>
+
+    <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+    <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
+        <div class="bg-white rounded-3xl shadow-xl border border-emerald-100 overflow-hidden">
+            <!-- Admin Header -->
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-700 px-5 py-5 text-white flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center text-xl shadow shrink-0">
+                        <i class="fas fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold">ລະບົບແອດມິນຫຼັງບ້ານ (Admin Panel)</h2>
+                        <p class="text-xs text-emerald-200">ຈັດການປື້ມ • ອະນຸມັດ/ປິດສິດການອ່ານ • ຕັ້ງຄ່າ QR ແລະ ລິງເຊື່ອມຕໍ່</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="switchView('store')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold transition">
+                        <i class="fas fa-store mr-1.5"></i> ກັບໄປໜ້າຮ້ານ
+                    </button>
+                    <button onclick="downloadStandaloneAppFile()" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold shadow transition" title="ດາວໂຫຼດໄຟລ໌ HTML ແອັບເກັບໄວ້ໃນເຄື່ອງ">
+                        <i class="fas fa-file-arrow-down mr-1.5"></i> ດາວໂຫຼດໄຟລ໌ແອັບ (.html)
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs sm:text-sm font-semibold transition">
+                        <i class="fas fa-sign-out-alt mr-1.5"></i> ອອກລະບົບ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="flex border-b border-gray-200 bg-emerald-50/60 overflow-x-auto">
+                <button onclick="switchAdminTab('books')" id="tabBtnBooks" class="admin-tab-btn px-5 py-3.5 text-xs sm:text-sm font-bold border-b-4 border-orange-500 text-emerald-800 bg-white whitespace-nowrap">
+                    <i class="fas fa-book-medical mr-1.5 text-orange-500"></i> 1. ອັບໂຫຼດ & ຈັດການປື້ມ
+                </button>
+                <button onclick="switchAdminTab('orders')" id="tabBtnOrders" class="admin-tab-btn px-5 py-3.5 text-xs sm:text-sm font-bold border-b-4 border-transparent text-gray-600 hover:text-emerald-800 whitespace-nowrap">
+                    <i class="fas fa-users-gear mr-1.5 text-emerald-600"></i> 2. ລູກຄ້າ & ປິດ-ເປີດສິດການອ່ານ
+                    <span id="pendingOrdersCount" class="ml-1.5 bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tabBtnSettings" class="admin-tab-btn px-5 py-3.5 text-xs sm:text-sm font-bold border-b-4 border-transparent text-gray-600 hover:text-emerald-800 whitespace-nowrap">
+                    <i class="fas fa-qrcode mr-1.5 text-emerald-600"></i> 3. ຕັ້ງຄ່າ QR ຈ່າຍເງິນ & ໂຊຊຽວ
+                </button>
+            </div>
+
+            <!-- TAB 1: UPLOAD & MANAGE BOOKS -->
+            <div id="adminTabBooks" class="p-4 sm:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+                    <!-- Upload Book Form -->
+                    <div class="lg:col-span-5 bg-emerald-50/50 p-4 sm:p-5 rounded-2xl border border-emerald-200">
+                        <h3 class="text-base sm:text-lg font-extrabold text-emerald-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-cloud-upload-alt text-orange-500"></i> ເພີ່ມ / ອັບໂຫຼດປື້ມໃໝ່
+                        </h3>
+                        <form id="addBookForm" onsubmit="handleSaveBook(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ຊື່ປື້ມ *</label>
+                                <input type="text" id="bookTitle" required placeholder="ເຊັ່ນ: ເຕັກນິກການຂາຍອອນລາຍໃຫ້ປັງ" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">ຊື່ຜູ້ຂຽນ *</label>
+                                    <input type="text" id="bookAuthor" required placeholder="ຊື່ຜູ້ແຕ່ງ" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">ໝວດໝູ່</label>
+                                    <select id="bookCategory" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none bg-white">
+                                        <option value="selfdev">ພັດທະນາຕົນເອງ</option>
+                                        <option value="language">ພາສາ</option>
+                                        <option value="story">ນິທານ/ບົດຄວາມ</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">ປະເພດການຂາຍ</label>
+                                    <select id="bookAccessType" onchange="togglePriceInput()" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none bg-white">
+                                        <option value="paid">ຂາຍ (ຈ່າຍເງິນຜ່ານ QR)</option>
+                                        <option value="free">ອ່ານຟຣີ (0 ກີບ)</option>
+                                    </select>
+                                </div>
+                                <div id="priceInputGroup">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">ລາຄາ (ກີບ LAK) *</label>
+                                    <input type="number" id="bookPrice" value="25000" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ຄຳອະທິບາຍຫຍໍ້</label>
+                                <textarea id="bookDesc" rows="2" placeholder="ລາຍລະອຽດກ່ຽວກັບເນື້ອໃນປື້ມ..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none"></textarea>
+                            </div>
+
+                            <!-- Cover Image Upload -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">ຮູບໜ້າປົກປື້ມ (Cover Image)</label>
+                                <input type="file" id="bookCoverFile" accept="image/*" class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                            </div>
+
+                            <!-- Content Type Selection: PDF or Multiple Images -->
+                            <div class="p-3.5 bg-white rounded-xl border border-orange-200">
+                                <label class="block text-xs font-extrabold text-orange-700 mb-2">
+                                    <i class="fas fa-file-arrow-up mr-1"></i> ເລືອກປະເພດໄຟລ໌ເນື້ອໃນປື້ມ:
+                                </label>
+                                <div class="flex flex-wrap gap-4 mb-3">
+                                    <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                        <input type="radio" name="contentFormat" value="pdf" checked onchange="toggleContentUploadType()"> ໄຟລ໌ PDF (.pdf)
+                                    </label>
+                                    <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                                        <input type="radio" name="contentFormat" value="images" onchange="toggleContentUploadType()"> ຊຸດຮູບພາບ (ຫຼາຍຮູບ)
+                                    </label>
+                                </div>
+
+                                <div id="pdfUploadBox">
+                                    <input type="file" id="bookPdfFile" accept="application/pdf" class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                                    <p class="text-[11px] text-emerald-700 mt-1.5"><i class="fas fa-database mr-1"></i> ບັນທຶກລົງຖານຂໍ້ມູນ IndexedDB ຮອງຮັບໄຟລ໌ໃຫຍ່ທັງໃນ iPhone, Android ແລະ PC</p>
+                                </div>
+
+                                <div id="imagesUploadBox" class="hidden">
+                                    <input type="file" id="bookImagesFiles" accept="image/*" multiple class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                                    <p class="text-[11px] text-gray-500 mt-1.5">ເລືອກຫຼາຍຮູບພ້ອມກັນໄດ້ (JPG / PNG) ຈະລຽງຕາມລຳດັບໜ້າ</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" id="saveBookBtn" class="flex-1 py-3 bg-gradient-to-r from-emerald-600 to-orange-500 hover:from-emerald-700 hover:to-orange-600 text-white font-bold rounded-xl shadow transition text-sm">
+                                    <i class="fas fa-save mr-1.5"></i> ບັນທຶກປື້ມເຂົ້າຮ້ານ
+                                </button>
+                                <button type="button" onclick="resetBookForm()" class="px-4 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl text-sm">
+                                    ລ້າງຟອມ
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Existing Books List -->
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base sm:text-lg font-extrabold text-gray-800">ລາຍການປື້ມທັງໝົດໃນຮ້ານ (<span id="adminBookCount">0</span>)</h3>
+                        </div>
+                        <div id="adminBooksList" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
+                            <!-- Admin book items rendered here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ORDERS & ACCESS CONTROL (ປິດ-ເປີດສິດການອ່ານ) -->
+            <div id="adminTabOrders" class="hidden p-4 sm:p-6">
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 mb-6 flex items-start gap-3">
+                    <i class="fas fa-shield-cat text-2xl text-orange-600 mt-0.5"></i>
+                    <div>
+                        <h4 class="font-bold text-orange-900 text-sm">ລະບົບຄວບຄຸມສິດການອ່ານ (ອ່ານແລ້ວປິດໄດ້ / ເຂົ້າໃໝ່ຈ່າຍເງິນໃໝ່)</h4>
+                        <p class="text-xs text-orange-800 mt-0.5 leading-relaxed">ແອດມິນສາມາດກົດ <b>"ອະນຸມັດໃຫ້ອ່ານ"</b> ຫຼັງກວດສະລິບ ແລະ ກົດ <b>"ປິດສິດການອ່ານ"</b> ເມື່ອລູກຄ້າອ່ານຈົບ ຫຼື ໝົດເວລາ ເພື່ອໃຫ້ລູກຄ້າຕ້ອງຈ່າຍເງິນໃໝ່ໃນຄັ້ງຕໍ່ໄປ.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="bg-emerald-800 text-white text-xs uppercase">
+                                <th class="p-3 rounded-tl-xl">ລະຫັດ / ເວລາ</th>
+                                <th class="p-3">ຂໍ້ມູນລູກຄ້າ</th>
+                                <th class="p-3">ປື້ມທີ່ສັ່ງຊື້</th>
+                                <th class="p-3">ສະລິບໂອນເງິນ</th>
+                                <th class="p-3">ສະຖານະສິດ</th>
+                                <th class="p-3 rounded-tr-xl text-center">ຈັດການສິດ (ແອດມິນ)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrdersTableBody" class="divide-y divide-gray-200 text-sm">
+                            <!-- Orders rows rendered here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noOrdersMsg" class="hidden text-center py-12 text-gray-500">
+                    <i class="fas fa-inbox text-4xl text-gray-300 mb-2"></i>
+                    <p>ຍັງບໍ່ມີລາຍການສັ່ງຊື້ຈາກລູກຄ້າ</p>
+                </div>
+            </div>
+
+            <!-- TAB 3: SETTINGS & SOCIAL LINKS -->
+            <div id="adminTabSettings" class="hidden p-4 sm:p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <!-- QR Code & Payment Settings -->
+                    <div class="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-200 space-y-4">
+                        <h3 class="text-base sm:text-lg font-extrabold text-emerald-900 flex items-center gap-2">
+                            <i class="fas fa-qrcode text-orange-500"></i> ຕັ້ງຄ່າ QR Code ຮັບເງິນ & ຊື່ຮ້ານ
+                        </h3>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">ຊື່ຮ້ານອີບຸກ</label>
+                            <input type="text" id="settingStoreName" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">ຊື່ບັນຊີ / ທະນາຄານ (BCEL One / LDB / JDB)</label>
+                            <input type="text" id="settingBankInfo" placeholder="ເຊັ່ນ: BCEL One - ນາງ ສົມໃຈ 020 xxxx xxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">ອັບໂຫຼດຮູບ QR Code ຮັບເງິນຂອງຮ້ານ</label>
+                            <input type="file" id="settingQrFile" accept="image/*" onchange="previewQrUpload(event)" class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-500 file:text-white cursor-pointer">
+                            <div class="mt-3 flex justify-center bg-white p-3 rounded-xl border border-gray-200">
+                                <img id="settingQrPreview" src="" alt="QR Preview" class="w-40 h-40 object-contain rounded-lg">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">ປ່ຽນລະຫັດ PIN ແອດມິນ (4-6 ຕົວເລກ)</label>
+                            <input type="text" id="settingAdminPin" maxlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+                    </div>
+
+                    <!-- Social Media & Website Links -->
+                    <div class="bg-orange-50/40 p-5 rounded-2xl border border-orange-200 space-y-4">
+                        <h3 class="text-base sm:text-lg font-extrabold text-orange-900 flex items-center gap-2">
+                            <i class="fas fa-share-nodes text-emerald-600"></i> ເຊື່ອມຕໍ່ Social Media & ເວັບໄຊ
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fab fa-facebook text-blue-600 mr-1"></i> ລິງ Facebook Page / Profile</label>
+                            <input type="url" id="settingFb" placeholder="https://facebook.com/yourpage" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fab fa-tiktok mr-1"></i> ລິງ TikTok</label>
+                            <input type="url" id="settingTiktok" placeholder="https://tiktok.com/@youraccount" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fab fa-google text-red-500 mr-1"></i> ລິງ Google / Google Maps / Drive</label>
+                            <input type="url" id="settingGoogle" placeholder="https://google.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fas fa-globe text-emerald-600 mr-1"></i> ລິງເວັບໄຊຫຼັກ (Website URL)</label>
+                            <input type="url" id="settingWebsite" placeholder="https://yourwebsite.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1"><i class="fab fa-whatsapp text-green-600 mr-1"></i> ເບີ WhatsApp ແອດມິນ (ຮັບແຈ້ງເຕືອນໂອນເງິນ)</label>
+                            <input type="text" id="settingWhatsapp" placeholder="85620xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300">
+                        </div>
+
+                        <div class="pt-3">
+                            <button onclick="saveStoreSettings()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-orange-500 hover:from-emerald-700 hover:to-orange-600 text-white font-bold rounded-xl shadow-lg transition">
+                                <i class="fas fa-check-circle mr-1.5"></i> ບັນທຶກການຕັ້ງຄ່າທັງໝົດ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROTECTED E-BOOK READER MODAL / VIEW ==================== -->
+    <div id="readerModal" class="fixed inset-0 z-50 bg-gray-900 hidden flex-col no-select" oncontextmenu="return false;">
+        <!-- Reader Top Bar -->
+        <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 text-white px-3 sm:px-4 py-2.5 flex items-center justify-between border-b-2 border-orange-500 shadow-lg pt-safe">
+            <div class="flex items-center gap-2.5 sm:gap-3 overflow-hidden">
+                <button onclick="closeReader()" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 transition active:scale-95">
+                    <i class="fas fa-arrow-left"></i> ອອກ
+                </button>
+                <div class="truncate">
+                    <h3 id="readerBookTitle" class="font-bold text-xs sm:text-base truncate">ຊື່ປື້ມ</h3>
+                    <p class="text-[10px] sm:text-[11px] text-emerald-200 flex items-center gap-1.5">
+                        <i class="fas fa-lock text-orange-400"></i> ປັດຊ້າຍ-ຂວາເພື່ອປ່ຽນໜ້າ • ຫ້າມແຄັບຈໍ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="changeZoom(-0.15)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs active:scale-95" title="ຫຍໍ້">
+                    <i class="fas fa-magnifying-glass-minus"></i>
+                </button>
+                <span id="zoomLevelText" class="text-xs font-mono hidden sm:inline">100%</span>
+                <button onclick="changeZoom(0.15)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs active:scale-95" title="ຂະຫຍາຍ">
+                    <i class="fas fa-magnifying-glass-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Reader Content Canvas / Viewport (Supports Touch Swipe on iPhone/Android & Keyboard on PC) -->
+        <div id="readerViewport" class="flex-1 overflow-auto relative flex items-center justify-center p-2 sm:p-6 bg-gray-900 watermark-layer touch-pan-y">
+            
+            <!-- Dynamic Anti-Screenshot Watermark Overlay -->
+            <div id="dynamicWatermark" class="fixed inset-0 pointer-events-none z-30 flex flex-wrap items-center justify-around opacity-25 overflow-hidden select-none">
+                <!-- Filled dynamically with customer name, phone, and timestamp -->
+            </div>
+
+            <!-- Transparent Anti-Save Shield over Content (Blocks iOS/Android Long-press Save Image) -->
+            <div id="touchSwipeSurface" class="fixed inset-x-0 top-14 bottom-16 z-20 bg-transparent" oncontextmenu="return false;" ondragstart="return false;"></div>
+
+            <!-- Container for PDF Canvas, Image Canvas, or Text Chapter -->
+            <div id="readerContentContainer" class="relative z-10 flex items-center justify-center transition-transform duration-200">
+                <!-- PDF Canvas -->
+                <canvas id="pdfCanvas" class="hidden rounded-lg shadow-2xl max-w-full bg-white pointer-events-none"></canvas>
+                
+                <!-- Image Rendered onto Protected Canvas (Blocks iOS/Android Long-Press Image Download) -->
+                <canvas id="imageCanvas" class="hidden rounded-lg shadow-2xl max-w-full bg-white pointer-events-none"></canvas>
+                
+                <!-- Built-in Sample Rich Text Page -->
+                <div id="textPageDisplay" class="hidden bg-[#fffdf9] text-gray-800 max-w-2xl w-full p-5 sm:p-10 rounded-2xl shadow-2xl border-t-8 border-emerald-600 leading-relaxed">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reader Bottom Navigation Bar -->
+        <div class="bg-emerald-950 text-white px-4 py-3 flex items-center justify-between border-t border-emerald-800 z-40 pb-safe">
+            <button onclick="prevPage()" id="prevPageBtn" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 disabled:opacity-40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
+                <i class="fas fa-chevron-left"></i> ໜ້າກ່ອນ
+            </button>
+
+            <div class="text-center">
+                <span class="text-xs sm:text-sm font-bold text-orange-400">
+                    ໜ້າທີ <span id="currentPageNum">1</span> / <span id="totalPagesNum">1</span>
+                </span>
+            </div>
+
+            <button onclick="nextPage()" id="nextPageBtn" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-40 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95">
+                ໜ້າຖັດໄປ <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== QR CHECKOUT MODAL ==================== -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-emerald-500 my-auto">
+            <div class="bg-gradient-to-r from-emerald-700 to-orange-500 p-4 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+                    <i class="fas fa-qrcode"></i> ຊຳລະເງິນຜ່ານ QR Code
+                </h3>
+                <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+                <!-- Selected Book Summary -->
+                <div class="flex items-center gap-3 bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                    <img id="checkoutBookCover" src="" class="w-14 h-20 object-cover rounded-xl shadow shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 id="checkoutBookTitle" class="font-bold text-gray-900 text-sm truncate">ຊື່ປື້ມ</h4>
+                        <p class="text-xs text-gray-500 mb-1">ສິດການອ່ານອອນລາຍ (1 ຮອບການອ່ານ)</p>
+                        <div class="text-lg font-extrabold text-orange-600" id="checkoutBookPrice">25,000 ກີບ</div>
+                    </div>
+                </div>
+
+                <!-- QR Code Box -->
+                <div class="text-center bg-gray-50 p-3.5 rounded-2xl border border-dashed border-emerald-400">
+                    <p class="text-xs font-bold text-emerald-800 mb-2">ສະແກນ QR Code ດ້ານລຸ່ມເພື່ອໂອນເງິນ</p>
+                    <img id="checkoutQrImage" src="" alt="Payment QR" class="w-40 h-40 sm:w-44 sm:h-44 mx-auto object-contain rounded-xl shadow-sm bg-white p-2 border">
+                    <p id="checkoutBankInfo" class="text-xs font-semibold text-gray-700 mt-2">BCEL One - ຮ້ານປື້ມອອນລາຍອີບຸກ</p>
+                </div>
+
+                <!-- Customer Form -->
+                <form id="checkoutForm" onsubmit="submitPaymentOrder(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ຊື່ຜູ້ຊື້ *</label>
+                        <input type="text" id="custName" required placeholder="ໃສ່ຊື່ຂອງທ່ານ" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ເບີໂທ / WhatsApp * (ໃຊ້ກວດສອບສິດການອ່ານ)</label>
+                        <input type="tel" id="custPhone" required placeholder="020 xxxx xxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ແນບຮູບສະລິບໂອນເງິນ (Payment Slip) *</label>
+                        <input type="file" id="custSlipFile" accept="image/*" required class="w-full text-xs text-gray-600 file:mr-3 file:py-2.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white cursor-pointer">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-orange-500 hover:from-emerald-700 hover:to-orange-600 text-white font-extrabold rounded-xl shadow-lg transition text-sm">
+                        <i class="fas fa-paper-plane mr-1.5"></i> ຢືນຢັນການຊຳລະເງິນ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MY ORDERS / ACCESS STATUS MODAL ==================== -->
+    <div id="myOrdersModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border-2 border-orange-500">
+            <div class="bg-emerald-800 p-4 text-white flex items-center justify-between">
+                <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fas fa-book-bookmark text-orange-400"></i> ປື້ມຂອງຂ້ອຍ & ກວດສອບສິດການອ່ານ
+                </h3>
+                <button onclick="closeMyOrdersModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Phone lookup bar so user can check orders across devices -->
+            <div class="p-3.5 bg-emerald-50 border-b border-emerald-100 flex gap-2">
+                <input type="tel" id="lookupPhoneInput" placeholder="ຄົ້ນຫາດ້ວຍເບີໂທ 020..." class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-white focus:outline-none">
+                <button onclick="renderMyOrdersList()" class="px-4 py-2 bg-emerald-700 text-white font-bold rounded-xl text-xs">ຄົ້ນຫາ</button>
+            </div>
+
+            <div class="p-4 sm:p-5 max-h-[60vh] overflow-y-auto space-y-3" id="myOrdersList">
+                <!-- Customer's orders rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PWA INSTALL GUIDE MODAL (iOS / ANDROID / PC) ==================== -->
+    <div id="installGuideModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t-8 border-emerald-600">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                        <i class="fas fa-mobile-screen-button text-orange-500"></i> ຕິດຕັ້ງແອັບລົງໜ້າຈໍຫຼັກ
+                    </h3>
+                    <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-600 mb-4">ສາມາດຕິດຕັ້ງເປັນໄອຄອນແອັບເທິງໜ້າຈໍໄດ້ທັງ <b>iPhone, Android ແລະ ຄອມພິວເຕີ</b> ໂດຍບໍ່ຕ້ອງຜ່ານ Store:</p>
+
+                <!-- Native Install Button if supported (Android Chrome / Desktop Edge/Chrome) -->
+                <div id="nativeInstallPromptBox" class="hidden mb-4">
+                    <button onclick="triggerNativePwaInstall()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-orange-500 text-white font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2 text-sm">
+                        <i class="fas fa-download"></i> ກົດເພື່ອຕິດຕັ້ງແອັບທັນທີ
+                    </button>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <!-- iPhone Safari Guide -->
+                    <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200">
+                        <div class="font-extrabold text-gray-900 mb-1 flex items-center gap-1.5">
+                            <i class="fab fa-apple text-base"></i> ສຳລັບ iPhone / iPad (ເປີດຜ່ານ Safari):
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-gray-700">
+                            <li>ກົດປຸ່ມ <b>ແຊຣ໌ (Share)</b> <i class="fas fa-arrow-up-from-bracket text-blue-600"></i> ຢູ່ແຖບດ້ານລຸ່ມ</li>
+                            <li>ເລື່ອນລົງແລ້ວເລືອກ <b>"Add to Home Screen" (ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ)</b></li>
+                            <li>ກົດ <b>"Add" (ເພີ່ມ)</b> ໄອຄອນແອັບຈະປາກົດເທິງໜ້າຈໍ iPhone</li>
+                        </ol>
+                    </div>
+
+                    <!-- Android Chrome Guide -->
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="font-extrabold text-emerald-900 mb-1 flex items-center gap-1.5">
+                            <i class="fab fa-android text-emerald-600 text-base"></i> ສຳລັບ Android (ເປີດຜ່ານ Chrome):
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-gray-700">
+                            <li>ກົດປຸ່ມເມນູ <b>3 ຈຸດ (⋮)</b> ມຸມຂວາເທິງ</li>
+                            <li>ເລືອກ <b>"Install app"</b> ຫຼື <b>"Add to Home screen"</b></li>
+                            <li>ກົດຢືນຢັນເພື່ອຕິດຕັ້ງແອັບລົງເຄື່ອງ</li>
+                        </ol>
+                    </div>
+
+                    <!-- Desktop PC Guide -->
+                    <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-200">
+                        <div class="font-extrabold text-orange-950 mb-1 flex items-center gap-1.5">
+                            <i class="fas fa-desktop text-orange-600 text-base"></i> ສຳລັບຄອມພິວເຕີ (Chrome / Edge / Safari):
+                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-gray-700">
+                            <li>ກົດໄອຄອນຕິດຕັ້ງ <i class="fas fa-download text-emerald-700"></i> ຢູ່ແຖບທີ່ຢູ່ (Address bar) ດ້ານຂວາເທິງ ຫຼື ກົດ <b>Ctrl+S / Cmd+S</b> ເພື່ອບັນທຶກໄຟລ໌ <b>.html</b></li>
+                            <li>ຫຼື ເຂົ້າເມນູແອດມິນ (PIN: <b>1234</b>) ແລ້ວກົດ <b>"ດາວໂຫຼດໄຟລ໌ແອັບ (.html)"</b> ໄດ້ທັນທີ</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <button onclick="closeInstallModal()" class="mt-4 w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-xl text-xs">
+                    ເຂົ້າໃຈແລ້ວ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN PIN LOGIN MODAL ==================== -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-t-8 border-orange-500">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-user-lock"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-gray-900 mb-1">ເຂົ້າສູ່ລະບົບແອດມິນ</h3>
+            <p class="text-xs text-gray-500 mb-4">ກະລຸນາປ້ອນລະຫັດ PIN ເພື່ອຈັດການຮ້ານ (PIN ເລີ່ມຕົ້ນ: <span class="font-bold text-orange-600">1234</span>)</p>
+            
+            <input type="password" inputmode="numeric" id="adminPinInput" maxlength="6" placeholder="••••" class="w-full text-center text-2xl tracking-widest font-bold py-3 rounded-2xl border-2 border-emerald-300 focus:border-orange-500 focus:outline-none mb-4">
+            
+            <div class="flex gap-2">
+                <button onclick="closeAdminLoginModal()" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm">ຍົກເລີກ</button>
+                <button onclick="verifyAdminPin()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-orange-500 text-white font-bold text-sm shadow">ເຂົ້າລະບົບ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIP PREVIEW MODAL (FOR ADMIN) ==================== -->
+    <div id="slipPreviewModal" class="fixed inset-0 z-[60] bg-black/80 hidden items-center justify-center p-4" onclick="this.classList.add('hidden')">
+        <div class="bg-white p-3 rounded-2xl max-w-md w-full" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-2 px-1">
+                <span class="font-bold text-sm text-gray-800">ຫຼັກຖານສະລິບໂອນເງິນ</span>
+                <button onclick="document.getElementById('slipPreviewModal').classList.add('hidden')" class="text-gray-500 hover:text-red-500"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <img id="slipPreviewImg" src="" class="w-full max-h-[70vh] object-contain rounded-xl border">
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-emerald-950 text-emerald-200 py-6 mt-12 border-t-4 border-orange-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
+            <div>
+                <span class="font-bold text-white text-sm">ຮ້ານປື້ມອອນລາຍອີບຸກ</span> • ໃຊ້ໄດ້ທັງ Android, iPhone ແລະ ຄອມພິວເຕີ
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-4">
+                <button onclick="openInstallModal()" class="hover:text-orange-400 transition"><i class="fas fa-mobile-screen mr-1"></i> ຕິດຕັ້ງແອັບ</button>
+                <button onclick="copyShareLink()" class="hover:text-orange-400 transition"><i class="fas fa-link mr-1"></i> ຄັດລອກລິງ</button>
+                <a id="footerFb" href="https://facebook.com" target="_blank" rel="noopener" class="hover:text-orange-400 transition"><i class="fab fa-facebook mr-1"></i> Facebook</a>
+                <a id="footerTiktok" href="https://tiktok.com" target="_blank" rel="noopener" class="hover:text-orange-400 transition"><i class="fab fa-tiktok mr-1"></i> TikTok</a>
+                <a id="footerWeb" href="#" target="_blank" rel="noopener" class="hover:text-orange-400 transition"><i class="fas fa-globe mr-1"></i> Website</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // Configure PDF.js Worker
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // ==================== PWA MANIFEST & SERVICE WORKER SETUP ====================
+        let deferredInstallPrompt = null;
+
+        function setupCrossPlatformPWA() {
+            // Generate App Icon SVG for iPhone & Android Home Screen
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#059669"/>
+                        <stop offset="100%" stop-color="#f97316"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+                <rect x="130" y="110" width="252" height="292" rx="28" fill="#ffffff"/>
+                <rect x="165" y="160" width="182" height="24" rx="12" fill="#059669"/>
+                <rect x="165" y="210" width="140" height="20" rx="10" fill="#f97316"/>
+                <rect x="165" y="255" width="160" height="16" rx="8" fill="#d1fae5"/>
+                <circle cx="340" cy="340" r="36" fill="#f97316"/>
+            </svg>`;
+            const iconDataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(iconSvg);
+            document.getElementById('appleTouchIcon').href = iconDataUrl;
+
+            // Create Dynamic Web App Manifest
+            const manifestObj = {
+                name: 'ຮ້ານປື້ມອອນລາຍອີບຸກ',
+                short_name: 'ອີບຸກລາວ',
+                start_url: window.location.href,
+                display: 'standalone',
+                background_color: '#f3faf6',
+                theme_color: '#065f46',
+                icons: [
+                    { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml' },
+                    { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+            document.getElementById('dynamicManifest').href = URL.createObjectURL(manifestBlob);
+
+            // Listen for Android / Desktop Chrome PWA install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                document.getElementById('nativeInstallPromptBox').classList.remove('hidden');
+            });
+        }
+
+        async function triggerNativePwaInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('ກຳລັງຕິດຕັ້ງແອັບລົງໜ້າຈໍຂອງທ່ານ!');
+            }
+            deferredInstallPrompt = null;
+            closeInstallModal();
+        }
+
+        function openInstallModal() {
+            document.getElementById('installGuideModal').classList.remove('hidden');
+            document.getElementById('installGuideModal').classList.add('flex');
+        }
+
+        function closeInstallModal() {
+            document.getElementById('installGuideModal').classList.add('hidden');
+            document.getElementById('installGuideModal').classList.remove('flex');
+        }
+
+        // ==================== INDEXEDDB STORAGE (SUPPORTS LARGE PDF & IMAGES ON iOS/ANDROID/PC) ====================
+        const DB_NAME = 'LaoEbookCrossPlatformDB';
+        const DB_VERSION = 1;
+        let idbInstance = null;
+
+        function initIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('books')) {
+                        db.createObjectStore('books', { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains('orders')) {
+                        db.createObjectStore('orders', { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains('settings')) {
+                        db.createObjectStore('settings', { keyPath: 'key' });
+                    }
+                };
+                request.onsuccess = (event) => {
+                    idbInstance = event.target.result;
+                    resolve(idbInstance);
+                };
+                request.onerror = (event) => reject(event.target.error);
+            });
+        }
+
+        function idbGetAll(storeName) {
+            return new Promise((resolve, reject) => {
+                if (!idbInstance) return resolve([]);
+                const tx = idbInstance.transaction(storeName, 'readonly');
+                const store = tx.objectStore(storeName);
+                const req = store.getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function idbPut(storeName, item) {
+            return new Promise((resolve, reject) => {
+                if (!idbInstance) return resolve();
+                const tx = idbInstance.transaction(storeName, 'readwrite');
+                const store = tx.objectStore(storeName);
+                const req = store.put(item);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function idbDelete(storeName, key) {
+            return new Promise((resolve, reject) => {
+                if (!idbInstance) return resolve();
+                const tx = idbInstance.transaction(storeName, 'readwrite');
+                const store = tx.objectStore(storeName);
+                const req = store.delete(key);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        // ==================== DEFAULT ASSETS & SAMPLE BOOKS ====================
+        const DEFAULT_QR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+                <rect width="220" height="220" fill="#ffffff"/>
+                <rect x="15" y="15" width="60" height="60" fill="none" stroke="#047857" stroke-width="8"/>
+                <rect x="29" y="29" width="32" height="32" fill="#047857"/>
+                <rect x="145" y="15" width="60" height="60" fill="none" stroke="#047857" stroke-width="8"/>
+                <rect x="159" y="29" width="32" height="32" fill="#047857"/>
+                <rect x="15" y="145" width="60" height="60" fill="none" stroke="#047857" stroke-width="8"/>
+                <rect x="29" y="159" width="32" height="32" fill="#047857"/>
+                <rect x="90" y="90" width="40" height="40" rx="8" fill="#f97316"/>
+                <text x="110" y="115" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">QR</text>
+                <path d="M90 25 h15 v15 h-15 z M115 45 h15 v25 h-15 z M25 95 h25 v15 h-25 z M60 115 h15 v15 h-15 z M145 95 h20 v15 h-20 z M175 115 h25 v25 h-25 z M95 145 h15 v25 h-15 z M125 165 h35 v15 h-35 z M170 165 h25 v30 h-25 z" fill="#1f2937"/>
+            </svg>
+        `);
+
+        function makeCoverSvg(title, color1, color2, badge) {
+            return "data:image/svg+xml;utf8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${color1}"/>
+                            <stop offset="100%" stop-color="${color2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="300" height="420" fill="url(#g)"/>
+                    <circle cx="260" cy="60" r="90" fill="rgba(255,255,255,0.1)"/>
+                    <circle cx="40" cy="360" r="110" fill="rgba(0,0,0,0.12)"/>
+                    <rect x="24" y="28" width="90" height="26" rx="13" fill="rgba(255,255,255,0.25)"/>
+                    <text x="69" y="45" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">${badge}</text>
+                    <text x="150" y="200" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">${title.slice(0, 18)}</text>
+                    <text x="150" y="232" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffedd5" text-anchor="middle">${title.slice(18, 36)}</text>
+                    <rect x="75" y="340" width="150" height="4" rx="2" fill="rgba(255,255,255,0.5)"/>
+                    <text x="150" y="370" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">E-BOOK EDITION</text>
+                </svg>
+            `);
+        }
+
+        const DEFAULT_BOOKS = [
+            {
+                id: 'book-free-1',
+                title: 'ຄູ່ມືເລີ່ມຕົ້ນທຸລະກິດອອນລາຍ 2026',
+                author: 'ອາຈານ ສົມພອນ',
+                category: 'selfdev',
+                accessType: 'free',
+                price: 0,
+                desc: 'ປື້ມອ່ານຟຣີ! ຮຽນຮູ້ວິທີສ້າງລາຍໄດ້ຜ່ານ TikTok, Facebook ແລະ ການປິດການຂາຍແບບມືອາຊີບ.',
+                cover: makeCoverSvg('ທຸລະກິດອອນລາຍ 2026', '#059669', '#064e3b', 'ອ່ານຟຣີ'),
+                contentFormat: 'text',
+                createdAtOrder: 3,
+                pagesText: [
+                    {
+                        heading: 'ບົດທີ 1: ໂອກາດທອງຂອງການຂາຍອອນລາຍໃນລາວ',
+                        body: 'ໃນຍຸກປັດຈຸບັນ ຜູ້ບໍລິໂພກສ່ວນໃຫຍ່ໃຊ້ເວລາຢູ່ກັບມືຖືຫຼາຍກວ່າ 4-6 ຊົ່ວໂມງຕໍ່ມື້. ການມີໜ້າຮ້ານອອນລາຍທີ່ເຊື່ອມຕໍ່ທັງ Facebook, TikTok ແລະ ເວັບໄຊ ຈະຊ່ວຍໃຫ້ລູກຄ້າເຂົ້າເຖິງສິນຄ້າ ແລະ ບໍລິການຂອງທ່ານໄດ້ຕະຫຼອດ 24 ຊົ່ວໂມງ.\n\nຫຼັກການສຳຄັນ 3 ຂໍ້:\n1. ສ້າງຄອນເທັນທີ່ໃຫ້ຄຸນຄ່າກ່ອນການຂາຍ\n2. ລະບົບການຊຳລະເງິນທີ່ສະດວກວ່ອງໄວຜ່ານ QR Code\n3. ການບໍລິການຫຼັງການຂາຍທີ່ປະທັບໃຈ'
+                    },
+                    {
+                        heading: 'ບົດທີ 2: ເຕັກນິກການດຶງດູດລູກຄ້າຈາກ TikTok & Facebook',
+                        body: 'ການໃຊ້ຄລິບສັ້ນ 15-30 ວິນາທີ ເພື່ອແນະນຳຈຸດເດັ່ນຂອງສິນຄ້າ ພ້ອມແນບລິງຮ້ານຄ້າໄວ້ໜ້າໂປຣໄຟລ໌ (Bio Link) ຊ່ວຍເພີ່ມອັດຕາການປິດການຂາຍໄດ້ສູງເຖິງ 3 ເທົ່າ.\n\nລູກຄ້າສາມາດກົດລິງເຂົ້າມາເລືອກຊື້ ສະແກນຈ່າຍ ແລະ ເຂົ້າອ່ານໄດ້ທັນທີໂດຍບໍ່ຕ້ອງລໍຖ້າດົນ.'
+                    },
+                    {
+                        heading: 'ບົດທີ 3: ການປົກປ້ອງລິຂະສິດສິນຄ້າດິຈິຕອລ',
+                        body: 'ສິນຄ້າປະເພດ E-Book ຫຼື ຄອສຮຽນອອນລາຍ ຈຳເປັນຕ້ອງມີລະບົບປ້ອງກັນການສົ່ງຕໍ່ໄຟລ໌ໂດຍບໍ່ໄດ້ຮັບອະນຸຍາດ. ລະບົບຂອງພວກເຮົາຈຶ່ງອອກແບບມາເພື່ອໃຫ້ອ່ານຜ່ານໜ້າເວັບເທົ່ານັ້ນ ບໍ່ສາມາດດາວໂຫຼດໄຟລ໌ຕົ້ນສະບັບໄດ້.'
+                    }
+                ]
+            },
+            {
+                id: 'book-paid-1',
+                title: 'ສູດລັບພາສາອັງກິດເພື່ອການສື່ສານ',
+                author: 'ຄູ ມາລີ ວົງສະຫວັນ',
+                category: 'language',
+                accessType: 'paid',
+                price: 25000,
+                desc: 'ລວມ 100 ປະໂຫຍກສົນທະນາທີ່ໃຊ້ແທ້ໃນຊີວິດປະຈຳວັນ ແລະ ການເຮັດວຽກ ພ້ອມຄຳແປລາວເຂົ້າໃຈງ່າຍ.',
+                cover: makeCoverSvg('ພາສາອັງກິດສື່ສານ', '#f97316', '#047857', 'ຂາຍດີ'),
+                contentFormat: 'text',
+                createdAtOrder: 2,
+                pagesText: [
+                    {
+                        heading: 'Unit 1: ການທັກທາຍ ແລະ ແນະນຳຕົວແບບມືອາຊີບ',
+                        body: '1. "Nice to finally meet you in person." (ຍິນດີທີ່ໄດ້ພົບຕົວຈິງໃນທີ່ສຸດ)\n2. "Could you tell me a bit about your background?" (ຊ່ວຍເລົ່າປະຫວັດການເຮັດວຽກຂອງທ່ານໃຫ້ຟັງແດ່ໄດ້ບໍ່?)\n3. "I am currently working on a digital project." (ຕອນນີ້ຂ້ອຍກຳລັງເຮັດໂປຣເຈັກດ້ານດິຈິຕອລຢູ່)'
+                    },
+                    {
+                        heading: 'Unit 2: ການເຈລະຈາທຸລະກິດ ແລະ ການຂາຍ',
+                        body: '1. "We offer flexible packages tailored to your needs." (ພວກເຮົາມີແພັກເກັດທີ່ຍືດຫຍຸ່ນຕາມຄວາມຕ້ອງການຂອງທ່ານ)\n2. "Please let me know if you have any questions." (ຫາກມີຄຳຖາມເພີ່ມເຕີມ ສາມາດແຈ້ງໃຫ້ຂ້ອຍຮູ້ໄດ້ເລີຍ)'
+                    }
+                ]
+            },
+            {
+                id: 'book-paid-2',
+                title: 'ຈິດຕະວິທະຍາການບໍລິຫານການເງິນ',
+                author: 'ດຣ. ໄຊຊະນະ',
+                category: 'selfdev',
+                accessType: 'paid',
+                price: 49000,
+                desc: 'ວາງແຜນການອອມ, ການລົງທຶນ ແລະ ການສ້າງຄວາມໝັ້ນຄົງທາງການເງິນສຳລັບຄົນຮຸ່ນໃໝ່.',
+                cover: makeCoverSvg('ບໍລິຫານການເງິນ', '#065f46', '#ea580c', 'ແນະນຳ'),
+                contentFormat: 'text',
+                createdAtOrder: 1,
+                pagesText: [
+                    {
+                        heading: 'ບົດນຳ: ກົດເຫຼັກຂອງການອອມເງິນ',
+                        body: 'ຄວາມຮັ່ງມີບໍ່ໄດ້ຂຶ້ນຢູ່ກັບວ່າທ່ານຫາເງິນໄດ້ຫຼາຍປານໃດ ແຕ່ຂຶ້ນຢູ່ກັບວ່າທ່ານເກັບຮັກສາ ແລະ ຕໍ່ຍອດເງິນນັ້ນໄດ້ຫຼາຍປານໃດ.\n\nສູດແບ່ງເງິນ 50 / 30 / 20:\n• 50% ຄ່າໃຊ້ຈ່າຍຈຳເປັນ\n• 30% ໃຫ້ລາງວັນຊີວິດ ແລະ ພັດທະນາຕົນເອງ\n• 20% ເງິນອອມ ແລະ ການລົງທຶນ'
+                    },
+                    {
+                        heading: 'ບົດທີ 2: ການສ້າງກອງທຶນສຸກເສີນ',
+                        body: 'ກ່ອນເລີ່ມລົງທຶນທຸກປະເພດ ທ່ານຄວນມີເງິນສຳຮອງສຸກເສີນຢ່າງໜ້ອຍ 6 ເດືອນຂອງຄ່າໃຊ້ຈ່າຍປະຈຳ ເພື່ອປ້ອງກັນຄວາມສ່ຽງທີ່ບໍ່ຄາດຄິດ.'
+                    }
+                ]
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            key: 'store_config',
+            storeName: 'ຮ້ານປື້ມອອນລາຍອີບຸກ',
+            bankInfo: 'BCEL One • ບັນຊີຮ້ານປື້ມອອນລາຍອີບຸກ',
+            qrImage: DEFAULT_QR_SVG,
+            adminPin: '1234',
+            fbUrl: 'https://facebook.com',
+            tiktokUrl: 'https://tiktok.com',
+            googleUrl: 'https://google.com',
+            websiteUrl: window.location.href,
+            whatsapp: '8562055555555'
+        };
+
+        // ==================== STATE ====================
+        let books = [];
+        let orders = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let currentCategory = 'all';
+        let isAdminLoggedIn = false;
+        let selectedCheckoutBookId = null;
+
+        // Reader State
+        let activeBook = null;
+        let pdfDoc = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentZoom = 1.0;
+
+        // Device Session ID
+        let deviceSessionId = localStorage.getItem('lao_ebook_session_id');
+        if (!deviceSessionId) {
+            deviceSessionId = 'USR-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            localStorage.setItem('lao_ebook_session_id', deviceSessionId);
+        }
+
+        // ==================== TOAST HELPER ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-600' : (type === 'warning' ? 'bg-orange-500' : 'bg-emerald-700');
+            const icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-check');
+            
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold pointer-events-auto transform transition-all duration-300 translate-y-0`;
+            toast.innerHTML = `<i class="fas ${icon} text-lg"></i><span class="flex-1">${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==================== SETTINGS & UI SYNC ====================
+        function applySettingsToUI() {
+            document.getElementById('headerStoreName').innerHTML = `${settings.storeName} <span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-semibold">APP</span>`;
+            document.getElementById('linkFacebook').href = settings.fbUrl || '#';
+            document.getElementById('linkTikTok').href = settings.tiktokUrl || '#';
+            document.getElementById('linkGoogle').href = settings.googleUrl || '#';
+            document.getElementById('linkWebsite').href = settings.websiteUrl || '#';
+
+            document.getElementById('footerFb').href = settings.fbUrl || '#';
+            document.getElementById('footerTiktok').href = settings.tiktokUrl || '#';
+            document.getElementById('footerWeb').href = settings.websiteUrl || '#';
+
+            document.getElementById('settingStoreName').value = settings.storeName;
+            document.getElementById('settingBankInfo').value = settings.bankInfo;
+            document.getElementById('settingQrPreview').src = settings.qrImage;
+            document.getElementById('settingAdminPin').value = settings.adminPin;
+            document.getElementById('settingFb').value = settings.fbUrl;
+            document.getElementById('settingTiktok').value = settings.tiktokUrl;
+            document.getElementById('settingGoogle').value = settings.googleUrl;
+            document.getElementById('settingWebsite').value = settings.websiteUrl;
+            document.getElementById('settingWhatsapp').value = settings.whatsapp;
+
+            updateOrderBadges();
+        }
+
+        function updateOrderBadges() {
+            const savedPhone = localStorage.getItem('lao_ebook_cust_phone') || '';
+            const myOrders = orders.filter(o => o.sessionId === deviceSessionId || (savedPhone && o.custPhone === savedPhone));
+            document.getElementById('myOrdersBadge').textContent = myOrders.length;
+
+            const pendingCount = orders.filter(o => o.status === 'pending').length;
+            document.getElementById('pendingOrdersCount').textContent = pendingCount;
+        }
+
+        // ==================== NAVIGATION & CROSS-PLATFORM SHARING ====================
+        function switchView(viewName) {
+            const storeView = document.getElementById('storeView');
+            const adminView = document.getElementById('adminView');
+
+            if (viewName === 'admin') {
+                if (!isAdminLoggedIn) {
+                    document.getElementById('adminLoginModal').classList.remove('hidden');
+                    document.getElementById('adminLoginModal').classList.add('flex');
+                    return;
+                }
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                renderAdminBooks();
+                renderAdminOrders();
+            } else {
+                adminView.classList.add('hidden');
+                storeView.classList.remove('hidden');
+                renderBooks();
+            }
+        }
+
+        function copyShareLink(bookId = null) {
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = bookId ? `${baseUrl}?book=${bookId}` : baseUrl;
+            
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999); // For iPhone Safari
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('ຄັດລອກລິງສຳເລັດ! ສາມາດວາງລົງ Facebook / TikTok ໄດ້ເລີຍ');
+        }
+
+        async function nativeShareApp() {
+            const shareData = {
+                title: settings.storeName,
+                text: 'ເຊີນເຂົ້າມາອ່ານປື້ມອອນລາຍອີບຸກ ທັງອ່ານຟຣີ ແລະ ປື້ມຂາຍດີ!',
+                url: window.location.href.split('?')[0]
+            };
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (err) {}
+            } else {
+                copyShareLink();
+            }
+        }
+
+        // ==================== STOREFRONT RENDERING ====================
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-700 text-white shadow';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-emerald-800 hover:bg-emerald-50 border border-emerald-200';
+                }
+            });
+            renderBooks();
+        }
+
+        function getCustomerBookOrder(bookId) {
+            const savedPhone = localStorage.getItem('lao_ebook_cust_phone') || '';
+            const matching = orders.filter(o => o.bookId === bookId && (o.sessionId === deviceSessionId || (savedPhone && o.custPhone === savedPhone)));
+            return matching.length > 0 ? matching[matching.length - 1] : null;
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('booksGrid');
+            const emptyState = document.getElementById('emptyBooksState');
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = books.filter(b => {
+                const matchSearch = b.title.toLowerCase().includes(keyword) || b.author.toLowerCase().includes(keyword);
+                if (!matchSearch) return false;
+                if (currentCategory === 'all') return true;
+                if (currentCategory === 'free') return b.accessType === 'free';
+                if (currentCategory === 'paid') return b.accessType === 'paid';
+                return b.category === currentCategory;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(book => {
+                const isFree = book.accessType === 'free' || Number(book.price) === 0;
+                const latestOrder = getCustomerBookOrder(book.id);
+                const isUnlocked = isFree || (latestOrder && latestOrder.status === 'approved');
+                const isPending = latestOrder && latestOrder.status === 'pending';
+                const isRevoked = latestOrder && latestOrder.status === 'revoked';
+
+                const fileTypeLabel = book.contentFormat === 'pdf' ? 'PDF' : (book.contentFormat === 'images' ? 'ຮູບພາບ' : 'E-Book');
+
+                let actionButtonHtml = '';
+                if (isFree) {
+                    actionButtonHtml = `
+                        <button onclick="openReader('${book.id}')" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2 text-sm active:scale-95">
+                            <i class="fas fa-book-open"></i> ອ່ານຟຣີທັນທີ
+                        </button>`;
+                } else if (isUnlocked) {
+                    actionButtonHtml = `
+                        <button onclick="openReader('${book.id}')" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2 text-sm active:scale-95">
+                            <i class="fas fa-unlock"></i> ເປີດອ່ານປື້ມ (ອະນຸມັດແລ້ວ)
+                        </button>`;
+                } else if (isPending) {
+                    actionButtonHtml = `
+                        <button onclick="openMyOrdersModal()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2 text-sm active:scale-95">
+                            <i class="fas fa-clock"></i> ລໍຖ້າແອດມິນກວດສະລິບ
+                        </button>`;
+                } else {
+                    const btnLabel = isRevoked ? 'ປິດສິດແລ້ວ • ຈ່າຍເງິນໃໝ່' : 'ຊື້ອ່ານຜ່ານ QR';
+                    actionButtonHtml = `
+                        <button onclick="openCheckoutModal('${book.id}')" class="w-full py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2 text-sm active:scale-95">
+                            <i class="fas fa-qrcode"></i> ${btnLabel}
+                        </button>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-3xl shadow-md hover:shadow-xl transition duration-300 border border-emerald-100 overflow-hidden flex flex-col group">
+                        <div class="relative h-56 sm:h-60 bg-emerald-50 overflow-hidden">
+                            <img src="${book.cover}" alt="${book.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            
+                            <div class="absolute top-3 left-3">
+                                ${isFree 
+                                    ? `<span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">ອ່ານຟຣີ (0 ກີບ)</span>`
+                                    : `<span class="bg-orange-500 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow">${Number(book.price).toLocaleString()} ກີບ</span>`
+                                }
+                            </div>
+
+                            <div class="absolute top-3 right-3">
+                                <span class="bg-black/65 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
+                                    <i class="fas fa-file-lines text-orange-400 mr-1"></i>${fileTypeLabel}
+                                </span>
+                            </div>
+
+                            <button onclick="copyShareLink('${book.id}')" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white/95 hover:bg-orange-500 text-emerald-800 hover:text-white shadow flex items-center justify-center transition active:scale-90" title="ຄັດລອກລິງປື້ມນີ້">
+                                <i class="fas fa-share-alt text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-4 sm:p-5 flex-1 flex flex-col">
+                            <div class="text-[11px] font-bold text-emerald-600 mb-1">
+                                <i class="fas fa-pen-nib mr-1"></i> ${book.author}
+                            </div>
+                            <h3 class="font-extrabold text-gray-900 text-base mb-2 line-clamp-2 leading-snug">${book.title}</h3>
+                            <p class="text-xs text-gray-500 line-clamp-2 mb-4 flex-1">${book.desc || 'ປື້ມອີເລັກໂທຣນິກຄຸນນະພາບ ສຳລັບອ່ານອອນລາຍ'}</p>
+                            
+                            ${isRevoked ? `<p class="text-[11px] text-red-600 font-bold mb-2 text-center bg-red-50 py-1.5 rounded-lg"><i class="fas fa-lock mr-1"></i> ແອດມິນປິດຮອບການອ່ານແລ້ວ (ເຂົ້າໃໝ່ຈ່າຍໃໝ່)</p>` : ''}
+                            
+                            ${actionButtonHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== CHECKOUT & QR PAYMENT ====================
+        function openCheckoutModal(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            selectedCheckoutBookId = bookId;
+            document.getElementById('checkoutBookCover').src = book.cover;
+            document.getElementById('checkoutBookTitle').textContent = book.title;
+            document.getElementById('checkoutBookPrice').textContent = `${Number(book.price).toLocaleString()} ກີບ`;
+            document.getElementById('checkoutQrImage').src = settings.qrImage || DEFAULT_QR_SVG;
+            document.getElementById('checkoutBankInfo').textContent = settings.bankInfo;
+
+            // Pre-fill saved customer info if available
+            document.getElementById('custName').value = localStorage.getItem('lao_ebook_cust_name') || '';
+            document.getElementById('custPhone').value = localStorage.getItem('lao_ebook_cust_phone') || '';
+
+            document.getElementById('checkoutModal').classList.remove('hidden');
+            document.getElementById('checkoutModal').classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+            document.getElementById('checkoutModal').classList.remove('flex');
+            document.getElementById('checkoutForm').reset();
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function submitPaymentOrder(e) {
+            e.preventDefault();
+            const book = books.find(b => b.id === selectedCheckoutBookId);
+            if (!book) return;
+
+            const custName = document.getElementById('custName').value.trim();
+            const custPhone = document.getElementById('custPhone').value.trim();
+            const slipInput = document.getElementById('custSlipFile');
+
+            if (!slipInput.files || !slipInput.files[0]) {
+                showToast('ກະລຸນາແນບຮູບສະລິບໂອນເງິນ', 'warning');
+                return;
+            }
+
+            localStorage.setItem('lao_ebook_cust_name', custName);
+            localStorage.setItem('lao_ebook_cust_phone', custPhone);
+
+            const slipDataUrl = await readFileAsDataURL(slipInput.files[0]);
+
+            const newOrder = {
+                id: 'ORD-' + Date.now().toString().slice(-6),
+                sessionId: deviceSessionId,
+                bookId: book.id,
+                bookTitle: book.title,
+                price: book.price,
+                custName,
+                custPhone,
+                slipImage: slipDataUrl,
+                status: 'pending',
+                createdAt: new Date().toLocaleString('lo-LA'),
+                timestamp: Date.now()
+            };
+
+            orders.push(newOrder);
+            await idbPut('orders', newOrder);
+            updateOrderBadges();
+            closeCheckoutModal();
+            renderBooks();
+
+            showToast('ສົ່ງຫຼັກຖານການໂອນເງິນສຳເລັດ! ກະລຸນາລໍຖ້າແອດມິນອະນຸມັດ', 'success');
+            openMyOrdersModal();
+        }
+
+        function openMyOrdersModal() {
+            const savedPhone = localStorage.getItem('lao_ebook_cust_phone') || '';
+            document.getElementById('lookupPhoneInput').value = savedPhone;
+            renderMyOrdersList();
+            document.getElementById('myOrdersModal').classList.remove('hidden');
+            document.getElementById('myOrdersModal').classList.add('flex');
+        }
+
+        function renderMyOrdersList() {
+            const list = document.getElementById('myOrdersList');
+            const phoneFilter = document.getElementById('lookupPhoneInput').value.trim();
+            if (phoneFilter) {
+                localStorage.setItem('lao_ebook_cust_phone', phoneFilter);
+            }
+
+            const myOrders = orders
+                .filter(o => o.sessionId === deviceSessionId || (phoneFilter && o.custPhone.includes(phoneFilter)))
+                .slice()
+                .reverse();
+
+            if (myOrders.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-receipt text-4xl text-gray-300 mb-2"></i>
+                        <p class="text-sm">ບໍ່ພົບລາຍການສັ່ງຊື້ປື້ມ</p>
+                    </div>`;
+            } else {
+                list.innerHTML = myOrders.map(ord => {
+                    let statusBadge = '';
+                    let actionBtn = '';
+
+                    if (ord.status === 'pending') {
+                        statusBadge = `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">ລໍຖ້າກວດສະລິບ</span>`;
+                        const waMsg = encodeURIComponent(`ສະບາຍດີແອດມິນ ຂ້ອຍໄດ້ໂອນເງິນຊື້ປື້ມ "${ord.bookTitle}" ລະຫັດ ${ord.id} ຊື່: ${ord.custName} (${ord.custPhone})`);
+                        actionBtn = `
+                            <a href="https://wa.me/${settings.whatsapp}?text=${waMsg}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs bg-green-600 hover:bg-green-700 text-white font-bold px-3.5 py-2 rounded-xl">
+                                <i class="fab fa-whatsapp"></i> ແຈ້ງແອດມິນ
+                            </a>`;
+                    } else if (ord.status === 'approved') {
+                        statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">ອະນຸມັດແລ້ວ</span>`;
+                        actionBtn = `
+                            <button onclick="closeMyOrdersModal(); openReader('${ord.bookId}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl">
+                                <i class="fas fa-book-open mr-1"></i> ເຂົ້າອ່ານປື້ມ
+                            </button>`;
+                    } else {
+                        statusBadge = `<span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full">ປິດສິດແລ້ວ (ຕ້ອງຈ່າຍໃໝ່)</span>`;
+                        actionBtn = `
+                            <button onclick="closeMyOrdersModal(); openCheckoutModal('${ord.bookId}')" class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-bold px-3.5 py-2 rounded-xl">
+                                <i class="fas fa-rotate-right mr-1"></i> ຈ່າຍເງິນໃໝ່
+                            </button>`;
+                    }
+
+                    return `
+                        <div class="p-3.5 rounded-2xl border border-gray-200 bg-gray-50 flex flex-col gap-2">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <span class="text-[11px] font-mono text-gray-500">${ord.id} • ${ord.createdAt}</span>
+                                    <h4 class="font-bold text-gray-900 text-sm">${ord.bookTitle}</h4>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-gray-200">
+                                <span class="text-xs font-extrabold text-orange-600">${Number(ord.price).toLocaleString()} ກີບ</span>
+                                ${actionBtn}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function closeMyOrdersModal() {
+            document.getElementById('myOrdersModal').classList.add('hidden');
+            document.getElementById('myOrdersModal').classList.remove('flex');
+        }
+
+        // ==================== PROTECTED CROSS-PLATFORM E-BOOK READER ====================
+        async function openReader(bookId) {
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const isFree = book.accessType === 'free' || Number(book.price) === 0;
+            if (!isFree) {
+                const latestOrder = getCustomerBookOrder(book.id);
+                if (!latestOrder || latestOrder.status !== 'approved') {
+                    showToast('ທ່ານບໍ່ມີສິດອ່ານປື້ມນີ້ ຫຼື ແອດມິນໄດ້ປິດຮອບການອ່ານແລ້ວ ກະລຸນາຊຳລະເງິນໃໝ່', 'error');
+                    openCheckoutModal(book.id);
+                    return;
+                }
+            }
+
+            activeBook = book;
+            currentPage = 1;
+            currentZoom = 1.0;
+            pdfDoc = null;
+
+            document.getElementById('readerBookTitle').textContent = book.title;
+            document.getElementById('zoomLevelText').textContent = '100%';
+            document.getElementById('readerContentContainer').style.transform = 'scale(1)';
+
+            generateDynamicWatermark();
+
+            const readerModal = document.getElementById('readerModal');
+            readerModal.classList.remove('hidden');
+            readerModal.classList.add('flex');
+
+            const pdfCanvas = document.getElementById('pdfCanvas');
+            const imgCanvas = document.getElementById('imageCanvas');
+            const textDisplay = document.getElementById('textPageDisplay');
+            pdfCanvas.classList.add('hidden');
+            imgCanvas.classList.add('hidden');
+            textDisplay.classList.add('hidden');
+
+            if (book.contentFormat === 'pdf' && book.pdfData) {
+                try {
+                    const loadingTask = pdfjsLib.getDocument(book.pdfData);
+                    pdfDoc = await loadingTask.promise;
+                    totalPages = pdfDoc.numPages;
+                    pdfCanvas.classList.remove('hidden');
+                    await renderPdfPage(currentPage);
+                } catch (err) {
+                    showToast('ບໍ່ສາມາດໂຫຼດໄຟລ໌ PDF ໄດ້', 'error');
+                }
+            } else if (book.contentFormat === 'images' && book.imagesData && book.imagesData.length > 0) {
+                totalPages = book.imagesData.length;
+                imgCanvas.classList.remove('hidden');
+                await renderImageToProtectedCanvas(currentPage);
+            } else {
+                totalPages = (book.pagesText && book.pagesText.length) ? book.pagesText.length : 1;
+                textDisplay.classList.remove('hidden');
+                renderTextPage(currentPage);
+            }
+
+            updateReaderControls();
+        }
+
+        function generateDynamicWatermark() {
+            const wm = document.getElementById('dynamicWatermark');
+            const latestOrder = activeBook ? getCustomerBookOrder(activeBook.id) : null;
+            const readerIdentity = latestOrder ? `${latestOrder.custName} (${latestOrder.custPhone})` : `ID: ${deviceSessionId}`;
+            const timeStr = new Date().toLocaleTimeString('lo-LA');
+
+            let itemsHtml = '';
+            for (let i = 0; i < 12; i++) {
+                itemsHtml += `
+                    <div class="p-5 transform -rotate-25 text-emerald-500/45 font-extrabold text-xs sm:text-sm whitespace-nowrap">
+                        ${readerIdentity} • ຫ້າມແຄັບຈໍ • ${timeStr}
+                    </div>
+                `;
+            }
+            wm.innerHTML = itemsHtml;
+        }
+
+        async function renderPdfPage(num) {
+            if (!pdfDoc) return;
+            const page = await pdfDoc.getPage(num);
+            const canvas = document.getElementById('pdfCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // High-DPI Retina rendering for iPhone / Android / Mac
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const viewport = page.getViewport({ scale: 1.4 * dpr });
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+            canvas.style.maxHeight = '76vh';
+            canvas.style.width = 'auto';
+
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        }
+
+        // Render Image Pages onto HTML5 Canvas so iOS Safari / Android Chrome long-press cannot save image
+        function renderImageToProtectedCanvas(num) {
+            return new Promise((resolve) => {
+                const canvas = document.getElementById('imageCanvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    canvas.style.maxHeight = '76vh';
+                    canvas.style.width = 'auto';
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    resolve();
+                };
+                img.src = activeBook.imagesData[num - 1];
+            });
+        }
+
+        function renderTextPage(num) {
+            const textDisplay = document.getElementById('textPageDisplay');
+            const pageObj = activeBook.pagesText[num - 1] || { heading: activeBook.title, body: activeBook.desc };
+            textDisplay.innerHTML = `
+                <div class="text-xs font-bold text-orange-500 uppercase mb-2">ໜ້າທີ ${num} • ${activeBook.author}</div>
+                <h2 class="text-lg sm:text-2xl font-extrabold text-emerald-900 mb-4 pb-3 border-b border-emerald-100">${pageObj.heading}</h2>
+                <div class="text-sm sm:text-base text-gray-800 whitespace-pre-line leading-loose">${pageObj.body}</div>
+            `;
+        }
+
+        async function prevPage() {
+            if (currentPage <= 1) return;
+            currentPage--;
+            await refreshReaderPage();
+        }
+
+        async function nextPage() {
+            if (currentPage >= totalPages) return;
+            currentPage++;
+            await refreshReaderPage();
+        }
+
+        async function refreshReaderPage() {
+            generateDynamicWatermark();
+            if (activeBook.contentFormat === 'pdf' && pdfDoc) {
+                await renderPdfPage(currentPage);
+            } else if (activeBook.contentFormat === 'images') {
+                await renderImageToProtectedCanvas(currentPage);
+            } else {
+                renderTextPage(currentPage);
+            }
+            updateReaderControls();
+        }
+
+        function updateReaderControls() {
+            document.getElementById('currentPageNum').textContent = currentPage;
+            document.getElementById('totalPagesNum').textContent = totalPages;
+            document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+            document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+        }
+
+        function changeZoom(delta) {
+            currentZoom = Math.min(2.2, Math.max(0.6, currentZoom + delta));
+            document.getElementById('readerContentContainer').style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoomLevelText').textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        function closeReader() {
+            document.getElementById('readerModal').classList.add('hidden');
+            document.getElementById('readerModal').classList.remove('flex');
+            activeBook = null;
+        }
+
+        // ==================== TOUCH SWIPE GESTURES FOR iPHONE & ANDROID ====================
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        const swipeSurface = document.getElementById('touchSwipeSurface');
+        swipeSurface.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        swipeSurface.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diffX = touchEndX - touchStartX;
+            if (Math.abs(diffX) > 45) {
+                if (diffX < 0) {
+                    nextPage(); // Swipe Left -> Next Page
+                } else {
+                    prevPage(); // Swipe Right -> Previous Page
+                }
+            }
+        }, { passive: true });
+
+        // ==================== ANTI-SCREENSHOT & ANTI-DOWNLOAD GUARD ====================
+        function triggerSecurityShield() {
+            const readerModal = document.getElementById('readerModal');
+            if (!readerModal.classList.contains('hidden')) {
+                const shield = document.getElementById('securityShield');
+                shield.classList.remove('hidden');
+                shield.classList.add('flex');
+            }
+        }
+
+        function resumeFromShield() {
+            const shield = document.getElementById('securityShield');
+            shield.classList.add('hidden');
+            shield.classList.remove('flex');
+            generateDynamicWatermark();
+        }
+
+        // Trigger shield when switching apps / taking screenshot on iOS, Android, or PC
+        window.addEventListener('blur', triggerSecurityShield);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) triggerSecurityShield();
+        });
+
+        // Keyboard shortcuts for PC Reader (Arrow Left/Right) + Block PrintScreen/Save/Copy
+        document.addEventListener('keydown', (e) => {
+            const readerOpen = !document.getElementById('readerModal').classList.contains('hidden');
+            if (!readerOpen) return;
+
+            if (e.key === 'ArrowRight') {
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                prevPage();
+            } else if (e.key === 'Escape') {
+                closeReader();
+            } else if (e.key === 'PrintScreen') {
+                e.preventDefault();
+                triggerSecurityShield();
+                showToast('ບໍ່ອະນຸຍາດໃຫ້ແຄັບໜ້າຈໍ!', 'error');
+            } else if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u', 'c', 'a'].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+                triggerSecurityShield();
+                showToast('ລະບົບປ້ອງກັນການບັນທຶກ ແລະ ຄັດລອກຂໍ້ມູນ!', 'error');
+            }
+        });
+
+        // ==================== ADMIN AUTH & DASHBOARD ====================
+        function handleAdminButtonClick() {
+            if (isAdminLoggedIn) {
+                switchView('admin');
+            } else {
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminLoginModal').classList.remove('hidden');
+                document.getElementById('adminLoginModal').classList.add('flex');
+            }
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            document.getElementById('adminLoginModal').classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === settings.adminPin) {
+                isAdminLoggedIn = true;
+                closeAdminLoginModal();
+                switchView('admin');
+                showToast('ເຂົ້າສູ່ລະບົບແອດມິນສຳເລັດ');
+            } else {
+                showToast('ລະຫັດ PIN ບໍ່ຖືກຕ້ອງ! (ຄ່າເລີ່ມຕົ້ນ: 1234)', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            switchView('store');
+            showToast('ອອກຈາກລະບົບແອດມິນແລ້ວ');
+        }
+
+        function downloadStandaloneAppFile() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'lao-ebook-store.html';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('ດາວໂຫຼດໄຟລ໌ແອັບ lao-ebook-store.html ສຳເລັດ!');
+            } catch (err) {
+                showToast('ບໍ່ສາມາດດາວໂຫຼດໄຟລ໌ໄດ້ໃນອຸປະກອນນີ້', 'error');
+            }
+        }
+
+        function switchAdminTab(tab) {
+            ['books', 'orders', 'settings'].forEach(t => {
+                const tabEl = document.getElementById('adminTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                const btnEl = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (t === tab) {
+                    tabEl.classList.remove('hidden');
+                    btnEl.className = 'admin-tab-btn px-5 py-3.5 text-xs sm:text-sm font-bold border-b-4 border-orange-500 text-emerald-800 bg-white whitespace-nowrap';
+                } else {
+                    tabEl.classList.add('hidden');
+                    btnEl.className = 'admin-tab-btn px-5 py-3.5 text-xs sm:text-sm font-bold border-b-4 border-transparent text-gray-600 hover:text-emerald-800 whitespace-nowrap';
+                }
+            });
+        }
+
+        // ==================== ADMIN: ADD / UPLOAD / DELETE BOOKS ====================
+        function togglePriceInput() {
+            const type = document.getElementById('bookAccessType').value;
+            const group = document.getElementById('priceInputGroup');
+            group.style.opacity = type === 'free' ? '0.4' : '1';
+            document.getElementById('bookPrice').disabled = type === 'free';
+            if (type === 'free') document.getElementById('bookPrice').value = 0;
+        }
+
+        function toggleContentUploadType() {
+            const format = document.querySelector('input[name="contentFormat"]:checked').value;
+            if (format === 'pdf') {
+                document.getElementById('pdfUploadBox').classList.remove('hidden');
+                document.getElementById('imagesUploadBox').classList.add('hidden');
+            } else {
+                document.getElementById('pdfUploadBox').classList.add('hidden');
+                document.getElementById('imagesUploadBox').classList.remove('hidden');
+            }
+        }
+
+        async function handleSaveBook(e) {
+            e.preventDefault();
+            const saveBtn = document.getElementById('saveBookBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> ກຳລັງອັບໂຫຼດ...';
+
+            try {
+                const title = document.getElementById('bookTitle').value.trim();
+                const author = document.getElementById('bookAuthor').value.trim();
+                const category = document.getElementById('bookCategory').value;
+                const accessType = document.getElementById('bookAccessType').value;
+                const price = accessType === 'free' ? 0 : Number(document.getElementById('bookPrice').value || 0);
+                const desc = document.getElementById('bookDesc').value.trim();
+                const contentFormat = document.querySelector('input[name="contentFormat"]:checked').value;
+
+                const coverFile = document.getElementById('bookCoverFile').files[0];
+                let coverUrl = coverFile 
+                    ? await readFileAsDataURL(coverFile) 
+                    : makeCoverSvg(title, '#059669', '#f97316', accessType === 'free' ? 'ອ່ານຟຣີ' : 'E-BOOK');
+
+                let pdfData = null;
+                let imagesData = [];
+                let pagesText = [];
+
+                if (contentFormat === 'pdf') {
+                    const pdfFile = document.getElementById('bookPdfFile').files[0];
+                    if (pdfFile) {
+                        pdfData = await readFileAsDataURL(pdfFile);
+                    } else {
+                        pagesText = [{ heading: title, body: desc || 'ເນື້ອໃນປື້ມ (ກະລຸນາອັບໂຫຼດໄຟລ໌ PDF ເພື່ອສະແດງໜ້າປື້ມ)' }];
+                    }
+                } else {
+                    const imgFiles = document.getElementById('bookImagesFiles').files;
+                    if (imgFiles && imgFiles.length > 0) {
+                        for (let i = 0; i < imgFiles.length; i++) {
+                            const dataUrl = await readFileAsDataURL(imgFiles[i]);
+                            imagesData.push(dataUrl);
+                        }
+                    } else {
+                        pagesText = [{ heading: title, body: desc || 'ເນື້ອໃນປື້ມຮູບພາບ' }];
+                    }
+                }
+
+                const newBook = {
+                    id: 'book-' + Date.now(),
+                    title,
+                    author,
+                    category,
+                    accessType: price === 0 ? 'free' : accessType,
+                    price,
+                    desc,
+                    cover: coverUrl,
+                    contentFormat: (pdfData ? 'pdf' : (imagesData.length > 0 ? 'images' : 'text')),
+                    pdfData,
+                    imagesData,
+                    pagesText,
+                    createdAtOrder: Date.now()
+                };
+
+                books.unshift(newBook);
+                await idbPut('books', newBook);
+                resetBookForm();
+                renderAdminBooks();
+                renderBooks();
+                showToast('ອັບໂຫຼດປື້ມໃໝ່ເຂົ້າຮ້ານສຳເລັດ!');
+            } catch (err) {
+                showToast('ເກີດຂໍ້ຜິດພາດໃນການອັບໂຫຼດໄຟລ໌', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save mr-1.5"></i> ບັນທຶກປື້ມເຂົ້າຮ້ານ';
+            }
+        }
+
+        function resetBookForm() {
+            document.getElementById('addBookForm').reset();
+            togglePriceInput();
+            toggleContentUploadType();
+        }
+
+        async function deleteBook(bookId) {
+            books = books.filter(b => b.id !== bookId);
+            await idbDelete('books', bookId);
+            renderAdminBooks();
+            renderBooks();
+            showToast('ລຶບປື້ມອອກຈາກຮ້ານແລ້ວ', 'warning');
+        }
+
+        function renderAdminBooks() {
+            const list = document.getElementById('adminBooksList');
+            document.getElementById('adminBookCount').textContent = books.length;
+
+            list.innerHTML = books.map(b => `
+                <div class="flex items-center gap-3 p-3 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <img src="${b.cover}" class="w-12 h-16 object-cover rounded-xl shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.accessType === 'free' || b.price === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'}">
+                                ${b.accessType === 'free' || b.price === 0 ? 'ອ່ານຟຣີ' : Number(b.price).toLocaleString() + ' ກີບ'}
+                            </span>
+                            <span class="text-[10px] text-gray-500 uppercase font-bold">${b.contentFormat}</span>
+                        </div>
+                        <h4 class="font-bold text-gray-900 text-sm truncate mt-0.5">${b.title}</h4>
+                        <p class="text-xs text-gray-500 truncate">ຜູ້ຂຽນ: ${b.author}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openReader('${b.id}')" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition" title="ທົດລອງອ່ານ">
+                            <i class="fas fa-eye text-xs"></i>
+                        </button>
+                        <button onclick="copyShareLink('${b.id}')" class="p-2.5 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-600 hover:text-white transition" title="ຄັດລອກລິງປື້ມ">
+                            <i class="fas fa-link text-xs"></i>
+                        </button>
+                        <button onclick="deleteBook('${b.id}')" class="p-2.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition" title="ລຶບປື້ມ">
+                            <i class="fas fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== ADMIN: MANAGE ORDERS & REVOKE ACCESS ====================
+        async function updateOrderStatus(orderId, newStatus) {
+            const ord = orders.find(o => o.id === orderId);
+            if (!ord) return;
+
+            ord.status = newStatus;
+            await idbPut('orders', ord);
+            updateOrderBadges();
+            renderAdminOrders();
+            renderBooks();
+
+            if (newStatus === 'approved') {
+                showToast(`ອະນຸມັດສິດການອ່ານໃຫ້ ${ord.custName} ແລ້ວ!`);
+            } else if (newStatus === 'revoked') {
+                showToast(`ປິດສິດການອ່ານຂອງ ${ord.custName} ແລ້ວ (ຕ້ອງຈ່າຍເງິນໃໝ່)`, 'warning');
+            }
+        }
+
+        function viewSlip(slipSrc) {
+            document.getElementById('slipPreviewImg').src = slipSrc;
+            document.getElementById('slipPreviewModal').classList.remove('hidden');
+            document.getElementById('slipPreviewModal').classList.add('flex');
+        }
+
+        function renderAdminOrders() {
+            const tbody = document.getElementById('adminOrdersTableBody');
+            const noOrdersMsg = document.getElementById('noOrdersMsg');
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '';
+                noOrdersMsg.classList.remove('hidden');
+                return;
+            }
+
+            noOrdersMsg.classList.add('hidden');
+            tbody.innerHTML = orders.slice().reverse().map(ord => {
+                let statusHtml = '';
+                if (ord.status === 'pending') {
+                    statusHtml = `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">ລໍຖ້າອະນຸມັດ</span>`;
+                } else if (ord.status === 'approved') {
+                    statusHtml = `<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">ກຳລັງເປີດໃຫ້ອ່ານ</span>`;
+                } else {
+                    statusHtml = `<span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full">ປິດສິດແລ້ວ (ຈ່າຍໃໝ່)</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-emerald-50/40">
+                        <td class="p-3">
+                            <div class="font-mono font-bold text-xs text-gray-800">${ord.id}</div>
+                            <div class="text-[11px] text-gray-500">${ord.createdAt}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="font-bold text-gray-900">${ord.custName}</div>
+                            <div class="text-xs text-emerald-700">${ord.custPhone}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="font-semibold text-gray-800 text-xs">${ord.bookTitle}</div>
+                            <div class="text-xs font-extrabold text-orange-600">${Number(ord.price).toLocaleString()} ກີບ</div>
+                        </td>
+                        <td class="p-3">
+                            <button onclick="viewSlip('${ord.slipImage}')" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-gray-300">
+                                <i class="fas fa-image mr-1"></i> ເບິ່ງສະລິບ
+                            </button>
+                        </td>
+                        <td class="p-3">${statusHtml}</td>
+                        <td class="p-3 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="updateOrderStatus('${ord.id}', 'approved')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                    <i class="fas fa-check mr-1"></i> ອະນຸມັດໃຫ້ອ່ານ
+                                </button>
+                                <button onclick="updateOrderStatus('${ord.id}', 'revoked')" class="px-3 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold shadow-sm transition" title="ປິດສິດການອ່ານ ເພື່ອໃຫ້ລູກຄ້າຈ່າຍເງິນໃໝ່">
+                                    <i class="fas fa-ban mr-1"></i> ປິດການອ່ານ
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== ADMIN: SETTINGS ====================
+        async function previewQrUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const dataUrl = await readFileAsDataURL(file);
+                document.getElementById('settingQrPreview').src = dataUrl;
+            }
+        }
+
+        async function saveStoreSettings() {
+            settings.storeName = document.getElementById('settingStoreName').value.trim() || DEFAULT_SETTINGS.storeName;
+            settings.bankInfo = document.getElementById('settingBankInfo').value.trim();
+            settings.qrImage = document.getElementById('settingQrPreview').src;
+            settings.adminPin = document.getElementById('settingAdminPin').value.trim() || '1234';
+            settings.fbUrl = document.getElementById('settingFb').value.trim();
+            settings.tiktokUrl = document.getElementById('settingTiktok').value.trim();
+            settings.googleUrl = document.getElementById('settingGoogle').value.trim();
+            settings.websiteUrl = document.getElementById('settingWebsite').value.trim();
+            settings.whatsapp = document.getElementById('settingWhatsapp').value.trim();
+
+            await idbPut('settings', settings);
+            applySettingsToUI();
+            showToast('ບັນທຶກການຕັ້ງຄ່າຮ້ານ ແລະ QR Code ສຳເລັດ!');
+        }
+
+        // ==================== BOOTSTRAP ON LOAD ====================
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupCrossPlatformPWA();
+
+            try {
+                await initIndexedDB();
+                
+                // Load settings from IndexedDB
+                const storedSettings = await idbGetAll('settings');
+                if (storedSettings && storedSettings.length > 0) {
+                    settings = Object.assign({}, DEFAULT_SETTINGS, storedSettings[0]);
+                } else {
+                    await idbPut('settings', settings);
+                }
+
+                // Load books from IndexedDB
+                const storedBooks = await idbGetAll('books');
+                if (storedBooks && storedBooks.length > 0) {
+                    books = storedBooks.sort((a, b) => (b.createdAtOrder || 0) - (a.createdAtOrder || 0));
+                } else {
+                    books = [...DEFAULT_BOOKS];
+                    for (const b of books) {
+                        await idbPut('books', b);
+                    }
+                }
+
+                // Load orders from IndexedDB
+                const storedOrders = await idbGetAll('orders');
+                orders = (storedOrders || []).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+            } catch (err) {
+                console.warn('IndexedDB fallback:', err);
+                books = [...DEFAULT_BOOKS];
+            }
+
+            applySettingsToUI();
+            renderBooks();
+
+            // Check deep-link ?book=ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedBookId = urlParams.get('book');
+            if (sharedBookId) {
+                const targetBook = books.find(b => b.id === sharedBookId);
+                if (targetBook) {
+                    if (targetBook.accessType === 'free' || Number(targetBook.price) === 0) {
+                        openReader(targetBook.id);
+                    } else {
+                        openCheckoutModal(targetBook.id);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
